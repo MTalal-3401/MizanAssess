@@ -1,0 +1,16 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const js = fs.readFileSync(path.join(root, 'assets', 'js', 'student-enrolment-ui.js'), 'utf8');
+const css = fs.readFileSync(path.join(root, 'assets', 'css', 'student-enrolment-ui.css'), 'utf8');
+assert.ok(index.includes('assets/css/student-enrolment-ui.css'));
+assert.ok(index.includes('assets/js/student-enrolment-ui.js'));
+assert.match(js, /window\.renderStudentEnrolment/);
+assert.match(js, /Approved subjects/);
+assert.match(js, /Available subjects/);
+assert.match(js, /Need another subject\?/);
+assert.match(js, /requestEnrolment/);
+assert.match(css, /student-enrolment-grid/);
+console.log('Student Enrolment UI checks passed.');

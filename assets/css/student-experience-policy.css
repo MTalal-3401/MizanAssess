@@ -1,0 +1,19 @@
+/* MizanAssess simplified student/account experience */
+.account-summary-panel{display:flex;flex-direction:column;justify-content:flex-start}
+.compact-kpis{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:18px}
+.settings-panel{padding:0;overflow:hidden}
+.settings-disclosure{width:100%}
+.settings-disclosure>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:22px 24px;cursor:pointer;user-select:none}
+.settings-disclosure>summary::-webkit-details-marker{display:none}
+.settings-disclosure>summary>div{display:grid;gap:4px}
+.settings-disclosure>summary strong{font-size:1.05rem;color:var(--ink,#10211a)}
+.settings-disclosure>summary small{color:var(--muted,#66756e);font-weight:400}
+.settings-chevron{font-size:1.4rem;transition:transform .2s ease;color:var(--green,#145c3b)}
+.settings-disclosure[open] .settings-chevron{transform:rotate(180deg)}
+.settings-body{border-top:1px solid var(--line,#d9e2dd);padding:22px 24px 24px;max-width:760px}
+.settings-body h2{margin-top:0}
+.settings-form{margin-top:16px}
+.reassessment-footer{display:flex;align-items:center;justify-content:space-between;gap:28px;border-left:4px solid var(--gold,#b7852d)}
+.reassessment-footer>div{max-width:760px}
+.reassessment-footer h2{margin:4px 0 6px}
+@media(max-width:760px){.compact-kpis{grid-template-columns:1fr 1fr}.settings-disclosure>summary{padding:18px}.settings-body{padding:18px}.reassessment-footer{align-items:stretch;flex-direction:column}.reassessment-footer .btn{width:100%}}

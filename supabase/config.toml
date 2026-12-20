@@ -1,0 +1,13 @@
+project_id = "mizanassess-local"
+[api]
+enabled = true
+port = 54321
+[db]
+port = 54322
+major_version = 17
+[auth]
+enabled = true
+site_url = "http://127.0.0.1:8080"
+enable_signup = false
+[db.seed]
+enabled = false

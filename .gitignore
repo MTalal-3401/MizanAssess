@@ -1,0 +1,37 @@
+# Environment variables and local secrets
+.env
+.env.*
+!.env.example
+
+# Supabase local secrets
+supabase/functions/.env
+supabase/functions/*.local.env
+supabase/functions/openai-config.env
+
+# Vercel local metadata
+.vercel/
+
+# Dependencies and build outputs
+node_modules/
+dist/
+build/
+
+# Generated outputs and backups
+outputs/
+backups/
+
+# Temporary files and logs
+*.tmp
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# IDE/editor files
+.vscode/
+.idea/
+
+# Local Supabase metadata: never link this checkout to existing projects
+supabase/.temp/
+supabase/.branches/

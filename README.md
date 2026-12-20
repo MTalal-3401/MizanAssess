@@ -1,11 +1,14 @@
 # MizanAssess
-
 **Assess intelligently. Mark transparently.**
 
-MizanAssess is an educational assessment platform under active development. Its intended focus is question-bank management, timed assessments, deterministic objective scoring, AI-assisted written-answer evaluation, examiner approval, and transparent performance feedback.
+MizanAssess is an open-source educational assessment platform for building question banks, delivering timed tests, deterministic MCQ scoring, examiner review of written and uploaded responses, and evidence-based assessment feedback.
 
-## Development status
+## Development preview — not ready for production
+This is the initial independent source preview of MizanAssess. HTML, CSS and JavaScript form the frontend; Supabase supplies Auth, PostgreSQL and private file storage. The default configuration has no backend credentials. Paid AI is deliberately disabled. An explicitly enabled mock review mode creates zero-confidence workflow placeholders, not academic grades; an examiner must enter every final written mark.
 
-The first source release is being prepared in isolated staging. No application code, live deployment or candidate data is published yet. We are validating independent setup, privacy, assessment access controls, and AI safety before the initial source release.
+Standalone reading, practice and external exam history have been removed from the assessment schema. The assessment taxonomy and existing internal compatibility identifiers remain. Use synthetic records only until integration and security checks pass. Never connect this preview to an existing institutional database.
 
-The project is intended to be released under the GNU Affero General Public License, version 3 (AGPL-3.0).
+## Getting started
+See [local setup](docs/QUICKSTART.md), [security](SECURITY.md), and the [roadmap](docs/ROADMAP.md). Run `npm test` for source and mocked workflow checks. The GitHub CI includes a separate disposable Supabase database replay and security workflow; consult its actual result before use. No live hosted backend, paid model or production release is provided.
+
+Licensed under AGPL-3.0-only; see [LICENSE](LICENSE).

@@ -1,0 +1,18 @@
+const fs=require('fs');const assert=require('assert');
+const index=fs.readFileSync('index.html','utf8');
+const preview=fs.readFileSync('assets/js/teacher-assessment-preview-ui.js','utf8');
+const assessments=fs.readFileSync('assets/js/assessments-ui.js','utf8');
+const builder=fs.readFileSync('assets/js/assessment-builder-ui.js','utf8');
+assert(index.includes('teacher-assessment-preview-ui.css'),'preview stylesheet must be loaded');
+assert(index.includes('teacher-assessment-preview-ui.js'),'preview script must be loaded');
+assert(assessments.includes("previewAssessment('${a.id}')"),'saved assessments must expose Preview action');
+assert(builder.includes('previewBuilderAssessment()'),'assessment builder must expose unsaved preview');
+assert(preview.includes("state.route='teacher-assessment-preview'"),'preview must use a dedicated teacher route');
+assert(preview.includes("state.user.role!=='student'"),'preview route must be teacher/admin only');
+assert(preview.includes('No student assignment, attempt, timer, autosave, submission or AI marking is triggered'),'preview must state that it has no persistence side effects');
+assert(!preview.includes('startAssessment('),'teacher preview must never start a student attempt');
+assert(!preview.includes('confirmSubmit('),'teacher preview must never submit an attempt');
+assert(!preview.includes('chooseOption('),'preview questions must not call student answer persistence');
+assert(preview.includes('questionIds:questions.map'),'builder preview must use the currently selected paper');
+assert(preview.includes("source:'saved'")&&preview.includes("source:'builder'"),'preview must support saved and unsaved assessments');
+console.log('Teacher assessment preview contract passed.');

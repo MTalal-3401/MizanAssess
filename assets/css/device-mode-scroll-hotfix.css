@@ -1,0 +1,7 @@
+/* Mobile drawer scroll locking must never leak into laptop/tablet mode. */
+html:not([data-device-mode="mobile"]) body.mobile-drawer-open{
+  overflow-y:auto!important;
+}
+html[data-device-mode="mobile"] body.mobile-drawer-open{
+  overflow:hidden;
+}

@@ -1,0 +1,150 @@
+.prior-attempt-modal {
+  width: min(620px, 100%);
+  padding: 26px;
+}
+
+.prior-attempt-modal h2 {
+  margin: 0;
+  line-height: 1.2;
+}
+
+.prior-attempt-modal-copy {
+  margin: 7px 0 20px;
+  color: var(--muted, #6b756f);
+  font-size: .92rem;
+  line-height: 1.45;
+}
+
+.prior-attempt-modal-form {
+  display: grid;
+  gap: 0;
+}
+
+.prior-attempt-builder {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.prior-attempt-form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 14px;
+  align-items: start;
+}
+
+.prior-attempt-form-grid .field label {
+  margin-bottom: 7px;
+}
+
+.prior-attempt-form-grid .field input,
+.prior-attempt-form-grid .field select {
+  min-height: 46px;
+  padding: 11px 12px;
+}
+
+.prior-subject-field input {
+  font-weight: 600;
+}
+
+.prior-subject-field small,
+.prior-marks-field small {
+  display: block;
+  margin-top: 6px;
+  color: #718078;
+  font-size: .79rem;
+  line-height: 1.3;
+}
+
+.prior-marks-field[hidden] {
+  display: none !important;
+}
+
+.prior-attempt-modal .modal-actions {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border, #dfe5e1);
+}
+
+.prior-attempt-modal .modal-actions .btn {
+  min-width: 104px;
+}
+
+.prior-attempt-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 16px;
+  align-items: center;
+  padding: 16px 18px;
+  border-left: 4px solid #145c3b;
+}
+
+.prior-attempt-main {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+
+.prior-attempt-date {
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: #9a6a24;
+}
+
+.prior-attempt-subject {
+  font-size: .98rem;
+  color: #153426;
+  overflow-wrap: anywhere;
+}
+
+.prior-attempt-result {
+  min-width: 108px;
+  display: grid;
+  justify-items: end;
+  gap: 6px;
+}
+
+.prior-attempt-score,
+.prior-attempt-outcome-note {
+  font-size: .84rem;
+  white-space: nowrap;
+}
+
+.prior-attempt-outcome-note {
+  color: #617269;
+}
+
+.prior-attempt-remove {
+  align-self: center;
+}
+
+@media (max-width: 720px) {
+  .prior-attempt-modal {
+    padding: 22px 18px calc(18px + env(safe-area-inset-bottom));
+  }
+
+  .prior-attempt-form-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .prior-attempt-modal .modal-actions {
+    position: sticky;
+    bottom: 0;
+    background: #fff;
+    margin-left: -2px;
+    margin-right: -2px;
+  }
+
+  .prior-attempt-card {
+    grid-template-columns: 1fr auto;
+  }
+
+  .prior-attempt-remove {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}

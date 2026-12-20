@@ -1,0 +1,14 @@
+const fs=require('node:fs');
+const path=require('node:path');
+const assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..');
+const index=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const ui=fs.readFileSync(path.join(root,'assets/js/account-deletion-ui.js'),'utf8');
+const edge=fs.readFileSync(path.join(root,'supabase/functions/manage-student-deletion/index.ts'),'utf8');
+const migration=fs.readFileSync(path.join(root,'supabase/migrations/20260910171111_student_permanent_deletion_anonymisation.sql'),'utf8');
+assert.match(index,/account-deletion-ui\.css/);assert.match(index,/account-deletion-ui\.js/);
+assert.match(ui,/Request permanent account deletion/);assert.match(ui,/Type Candidate ID/);assert.match(ui,/confirmationCrn/);assert.match(ui,/student-detail/);assert.match(ui,/route==='requests'/);
+assert.match(edge,/caller\.role === "student"/);assert.match(edge,/\["teacher", "admin"\]/);assert.match(edge,/crypto\.randomUUID\(\)/);assert.match(edge,/storage\.from\("attempt-files"\)\.remove/);assert.match(edge,/anonymize_student_records/);assert.match(edge,/auth\.admin\.deleteUser\(studentId\)/);
+assert.doesNotMatch(edge,/shadow.*mapping|mapping.*shadow/i,'The deletion service must not persist an old-to-shadow identity mapping.');
+assert.match(migration,/is_anonymized boolean not null default false/);assert.match(migration,/as restrictive for select/);assert.match(migration,/using \(not is_anonymized\)/);assert.match(migration,/text_answer=null/);assert.match(migration,/delete from public\.ai_summaries/);assert.match(migration,/delete from public\.student_profile_details/);assert.match(migration,/update public\.attempts\s+set student_id\s*=\s*p_shadow_id/i);assert.match(migration,/grant execute on function public\.anonymize_student_records\(uuid,uuid,uuid\) to service_role/);
+console.log('Permanent student deletion privacy checks passed.');

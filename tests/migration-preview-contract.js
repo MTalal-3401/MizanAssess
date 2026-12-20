@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const read=p=>fs.readFileSync(p,'utf8');
+const ctx={window:{}}; vm.createContext(ctx);
+vm.runInContext(read('assets/js/runtime-config.js'),ctx);
+vm.runInContext(read('assets/js/supabase-config.js'),ctx);
+assert.equal(ctx.window.MAM_SUPABASE_CONFIGURED,false);
+assert.equal(ctx.window.supabaseClient,null);
+assert.equal(ctx.window.MAM_CONFIG.USE_SUPABASE_AUTH,true);
+const migration=read('supabase/migrations/20260829172738_ai_marking_final_reassessment_workflow.sql');
+const proposal=migration.split('create or replace function public.complete_attempt_ai_marking(')[1].split('create or replace function public.finalize_attempt_marking(')[0];
+assert.match(proposal,/set status = 'submitted',\s*awarded_marks = null,\s*final_mark_source = null/);
+assert.doesNotMatch(proposal,/set status = 'marked'/);
+assert.match(migration,/Only the assessment teacher can publish this result/);
+assert.doesNotMatch(read('index.html'),/study-practice-ui|teacher-learning-content-ui/);
+assert.doesNotMatch(read('assets/js/navigation-router.js'),/learning-content/);
+console.log('Preview isolation and examiner review source contracts passed.');

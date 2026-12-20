@@ -1,0 +1,18 @@
+const fs=require('fs');const assert=require('assert');
+const index=fs.readFileSync('index.html','utf8');const ui=fs.readFileSync('assets/js/teacher-student-ai-summary-ui.js','utf8');const edge=fs.readFileSync('supabase/functions/generate-teacher-student-summary/index.ts','utf8');const evidence=fs.readFileSync('supabase/functions/_shared/hierarchical-learning-evidence.ts','utf8');const shared=fs.readFileSync('supabase/functions/_shared/performance-summary.ts','utf8');
+assert(index.includes('assets/css/teacher-student-ai-summary-ui.css'),'teacher student AI summary stylesheet must be loaded');
+assert(index.includes('assets/js/teacher-student-ai-summary-ui.js'),'teacher student AI summary script must be loaded');
+assert(ui.includes("functions.invoke('generate-teacher-student-summary'"),'teacher profile must call the dedicated secure student-summary Edge Function');
+assert(ui.includes('studentId:studentUuid')||ui.includes('studentId: studentUuid'),'teacher summary request must identify the selected student UUID');
+assert(ui.includes("state.route!=='student-detail'")||ui.includes("state.route !== 'student-detail'"),'teacher summary must be scoped to the selected student profile page');
+assert(edge.includes('withSupabase({auth:"user"}')||edge.includes('withSupabase({ auth:"user" }')||edge.includes('withSupabase({ auth: "user" }'),'Edge Function must require authenticated access');
+assert(edge.includes('["teacher","admin"].includes(caller.role)'),'only teacher/admin callers may request teacher-facing student summaries');
+assert(edge.includes('ctx.supabaseAdmin'),'authoritative student evidence must be loaded server-side');
+assert(edge.includes('generatePerformanceSummary'),'teacher diagnostic should consume the lower-level overall learning analysis');
+assert(edge.includes('studentOverallSummary:overall.content'),'teacher AI must receive overall student summary context');
+assert(edge.includes('subjectSummaries:childSummaries'),'teacher AI must receive subject summary context');
+for(const table of ['attempts','attempt_answers','question_versions','teacher_reviews','ai_markings','subject_modules','chapters','concepts'])assert(evidence.includes(`from('${table}')`),`shared evidence must use ${table}`);
+assert(evidence.includes('review?.final_marks')&&evidence.includes('answer.auto_awarded_marks')&&evidence.includes('marking?.awarded_marks'),'mark precedence must prefer teacher review, then automatic marks, then AI marks');
+assert((edge.includes('store:false')||edge.includes('store: false'))&&(shared.includes('store:false')||shared.includes('store: false')),'OpenAI response storage must remain disabled');
+assert(!ui.includes('performanceData:'),'browser must not send self-reported performance data to the AI backend');
+console.log('Teacher student AI summary contract passed.');

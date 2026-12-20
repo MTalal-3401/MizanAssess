@@ -1,0 +1,17 @@
+const fs=require('node:fs');const path=require('node:path');const assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'..');
+const source=fs.readFileSync(path.join(root,'supabase','functions','generate-ai-summary','index.ts'),'utf8');
+const shared=fs.readFileSync(path.join(root,'supabase','functions','_shared','performance-summary.ts'),'utf8');
+const evidence=fs.readFileSync(path.join(root,'supabase','functions','_shared','hierarchical-learning-evidence.ts'),'utf8');
+assert.match(source,/withSupabase\(\{ auth: "user" \}/,'AI summary function must require an authenticated Supabase user.');
+assert(evidence.includes("from('attempts')"),'AI summary must read authoritative assessment attempts server-side.');
+assert(evidence.includes("in('status',['review','marked'])"),'Performance summaries must include provisional AI review and final marked results.');
+assert(shared.includes('provisional')&&evidence.includes('provisional'),'Provisional results must be identified rather than presented as final.');
+assert(shared.includes('.from("ai_summaries")'),'AI summaries should use the database cache.');
+assert(shared.includes('source_fingerprint')||shared.includes('sourceFingerprint'),'AI summary cache must be tied to a source-data fingerprint.');
+assert(shared.includes('store:false')||shared.includes('store: false'),'OpenAI Responses calls must disable provider-side response storage.');
+assert(shared.includes('type:"json_schema"')||shared.includes('type: "json_schema"'),'AI summaries must use structured output.');
+assert.doesNotMatch(source+shared+evidence,/performanceData/,'The browser must not supply authoritative performanceData.');
+assert.doesNotMatch(source+shared+evidence,/Access-Control-Allow-Origin['"]?:\s*['"]\*['"]/,'Wildcard CORS must not be reintroduced.');
+assert.doesNotMatch(source+shared+evidence,/details:\s*errorText/,'Raw OpenAI error bodies must not be returned to the browser.');
+console.log('AI summary trust-boundary checks passed.');

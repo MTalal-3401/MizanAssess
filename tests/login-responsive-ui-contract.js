@@ -1,0 +1,12 @@
+const fs=require('fs');
+const assert=require('assert');
+const html=fs.readFileSync('index.html','utf8');
+const app=fs.readFileSync('assets/js/app.js','utf8');
+const css=fs.readFileSync('assets/css/login-responsive-ui.css','utf8');
+assert(html.includes('assets/css/login-responsive-ui.css'),'Responsive login stylesheet is not loaded.');
+assert(app.includes('login-about-panel')&&app.includes('login-access-panel'),'Expected split login structure is missing.');
+assert(app.includes('data-mode="student"')&&app.includes('data-mode="teacher"'),'Student/Teacher login tabs must remain available.');
+assert(!/sign in with google|google sign[- ]?in|google auth/i.test(app+html+css),'Google sign-in must not appear on the MizanAssess login page.');
+assert(css.includes('@media(max-width:640px)'),'Mobile login layout is missing.');
+assert(css.includes('grid-template-columns:minmax(0,1.15fr)'),'Desktop split layout is missing.');
+console.log('Responsive login UI contract passed.');

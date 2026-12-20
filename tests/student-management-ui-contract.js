@@ -1,0 +1,11 @@
+const fs = require('fs');
+const js = fs.readFileSync('assets/js/student-management-ui.js','utf8');
+const css = fs.readFileSync('assets/css/student-management-ui.css','utf8');
+const html = fs.readFileSync('index.html','utf8');
+const required = ['Search by Candidate ID, name, email or phone','All status','All subjects','View','Edit','Recent assessments','Create student account','Edit student','Preferred academic level'];
+for (const token of required) if (!js.includes(token)) throw new Error(`Missing student management UI token: ${token}`);
+if (!js.includes("openTeacherAttempt('${esc(a.id)}')")) throw new Error('Teacher must be able to open an individual student attempt to request its AI report.');
+if (!html.includes('assets/js/student-management-ui.js')) throw new Error('Student management UI script not loaded.');
+if (!html.includes('assets/css/student-management-ui.css')) throw new Error('Student management UI stylesheet not loaded.');
+for (const cls of ['sm-workspace','sm-profile-grid','sm-student-modal','sm-kpis']) if (!css.includes(`.${cls}`)) throw new Error(`Missing CSS class ${cls}`);
+console.log('Student management UI contract passed.');
