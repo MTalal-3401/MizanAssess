@@ -1,15 +1,15 @@
-# Local setup (development, not yet verified end-to-end)
+# Local quickstart
 
-1. Install Node.js 22+, an up-to-date Supabase CLI and Docker. Use a disposable local environment, never an existing institutional project.
-2. From the repository root, run `supabase start` then `supabase db reset --local`. Do not run `db push` against a linked project.
-3. Use the local public anon/publishable key shown by `supabase status`. Export `MIZAN_SUPABASE_URL=http://127.0.0.1:54321` and `MIZAN_SUPABASE_PUBLISHABLE_KEY`, then run `node scripts/setup/configure.mjs`. The generated configuration and CSP are local changes; do not commit configured files.
-4. Use the local Auth admin interface to provision an initial examiner, setting the trusted `app_metadata.role` to `admin` before creating the user. Do not grant staff roles through a browser or user-editable metadata. The bootstrap procedure and role tests remain to be verified.
-5. Serve the frontend using `python -m http.server 8080 --bind 127.0.0.1`; open the loopback URL in a browser. No real personal data, paid AI or public hosting until release checks pass.
-6. Run `npm test` for local source checks.
+MizanAssess is a development preview; use a fresh, disposable local Supabase stack and synthetic records only. No hosted backend or AI API is needed.
 
-Standalone reading, practice and external-exam history have been removed from the assessment schema. This preview is not yet a verified clean-install distribution. No sample user passwords are included.
+Follow the detailed, cross-platform [installation and administrator bootstrap instructions](../README.md#getting-started) in the main README. They cover prerequisites, migrations, public frontend configuration, first examiner, initial academic level and serving only the public application files.
 
-## Test-only mock review
-By default all paid AI routes reject requests. For synthetic local workflow testing only, set `MIZAN_AI_MODE=mock` in the Edge Function environment and use the same variable when generating the loopback frontend config. This is test infrastructure, not AI grading. It does not read uploaded files, contact a provider, consume tokens or assign a real mark; the examiner must enter marks manually. Never enable mock mode for real candidate records. The frontend flag does not authorize the server.
+Then follow the [teacher and student user guide](../README.md#using-mizanassess) to create an assessment, submit a synthetic attempt, review written answers manually and publish the result. MCQs use server-side deterministic scoring.
 
-Run `bash scripts/checks/local-database.sh` only from an unlinked disposable checkout to start the local stack, replay twice, and exercise synthetic access and submission/review checks. Requires the Supabase CLI, Docker and psql. No hosted project is accessed.
+Run `npm test` for source checks and `bash scripts/checks/local-database.sh` only with the CLI, Docker and psql in an unlinked disposable checkout; that script resets the local database twice.
+
+## Test-only legacy mock
+
+The ordinary workflow has no AI provider. Keep `MIZAN_AI_MODE` unset and do not configure any model-provider key. The mock mode is test infrastructure only, not assessment functionality: it produces zero-confidence placeholders and no real marks. It must not be used for actual students or assessments.
+
+The initial source and stubbed browser smoke jobs passed, while the database security/assessment suite failed at the active-concept fixture. See the [release status](../README.md#release-status-and-limitations) and [CI results](https://github.com/MTalal-3401/MizanAssess/actions) before relying on any setup.
