@@ -27,3 +27,8 @@ do $$ declare f record; begin
     execute format('revoke execute on function %s from public, anon, authenticated, service_role', f.signature);
   end loop;
 end $$;
+
+-- Attempt payload RPCs are the only supported browser path for individual
+-- marks and review details; direct table reads bypass release/status masking.
+revoke all on public.attempt_answers, public.teacher_reviews, public.ai_markings,
+  public.ai_summaries, public.performance_snapshots from public, anon, authenticated;

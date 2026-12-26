@@ -28,6 +28,23 @@ jobs:
       - name: Fresh disposable database, reset twice, test
         shell: bash
         run: bash scripts/checks/local-database.sh
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false playwright@1.62.1
+      - run: npx playwright install --with-deps chromium
+      - name: Authenticated browser integration with disposable stack
+        shell: bash
+        run: |
+          set -euo pipefail
+          supabase status -o env > /tmp/mizan-local.env
+          set -a
+          source /tmp/mizan-local.env
+          set +a
+          test "$API_URL" = http://127.0.0.1:54321
+          MIZAN_SUPABASE_URL="$API_URL" MIZAN_SUPABASE_PUBLISHABLE_KEY="$ANON_KEY" node scripts/setup/configure.mjs
+          python -m http.server 8080 --bind 127.0.0.1 >/tmp/mizan-http-auth.log 2>&1 &
+          node scripts/checks/browser-authenticated.mjs
       - name: Stop disposable stack
         if: always()
         run: supabase stop --no-backup
@@ -45,3 +62,7 @@ jobs:
         run: |
           python -m http.server 8080 --bind 127.0.0.1 >/tmp/mizan-http.log 2>&1 &
           node scripts/checks/browser-smoke.mjs
+      - name: Test real pinned browser libraries
+        run: |
+          if ! curl --silent --fail http://127.0.0.1:8080/ >/dev/null; then python -m http.server 8080 --bind 127.0.0.1 >/tmp/mizan-dependency-http.log 2>&1 & fi
+          node scripts/checks/browser-dependencies.mjs

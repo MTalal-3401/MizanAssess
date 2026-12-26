@@ -39,6 +39,7 @@ vm.createContext(sandbox);
 
 vm.runInContext(fs.readFileSync(path.join(root, 'assets', 'js', 'data.js'), 'utf8'), sandbox, { filename: 'data.js' });
 sandbox.MAM_CONFIG = { USE_SUPABASE_AUTH: false };
+vm.runInContext(fs.readFileSync(path.join(root, 'assets', 'js', 'assessment-results.js'), 'utf8'), sandbox);
 vm.runInContext(fs.readFileSync(path.join(root, 'assets', 'js', 'app.js'), 'utf8'), sandbox, { filename: 'app.js' });
 // Production registers this CTA after app.js; exercise the same composition in the smoke harness.
 
