@@ -6,6 +6,6 @@ MizanAssess is an independent educational assessment project. Its supported work
 - Verify first-administrator bootstrap, student onboarding and the real authenticated examiner/candidate workflows.
 - Test file upload, authorized viewing and manual retention/deletion; complete role, dependency, accessibility and usability reviews.
 - Provider routes and their browser controls removed; legacy migration structures remain for compatibility. No model credentials or outbound provider calls.
-- Publish a tagged v0.1 release once the gates pass; optionally publish a synthetic demonstration with a new isolated backend and static frontend hosting. No production deployment is bundled.
+- Publish an initial v0.1 evaluation release only after all CI jobs succeed; optionally publish a synthetic demonstration with a new isolated backend and static frontend hosting. No production deployment is bundled.
 
 See [README: release status and limitations](../README.md#release-status-and-limitations) for the current status.

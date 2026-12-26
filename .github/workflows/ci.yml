@@ -66,3 +66,31 @@ jobs:
         run: |
           if ! curl --silent --fail http://127.0.0.1:8080/ >/dev/null; then python -m http.server 8080 --bind 127.0.0.1 >/tmp/mizan-dependency-http.log 2>&1 & fi
           node scripts/checks/browser-dependencies.mjs
+  publish-v010:
+    # Only the designated release branch or main can publish after every gate succeeds.
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/release/v0.1.0' || github.ref == 'refs/heads/main')
+    needs: [checks, isolated-database, browser-smoke]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Publish the immutable initial evaluation release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./package.json').version")"
+          if [ "$version" != "0.1.0" ]; then
+            echo "Not the initial release version; skipping."
+            exit 0
+          fi
+          if gh release view v0.1.0 >/dev/null 2>&1; then
+            echo "Release already exists; not replacing it."
+            exit 0
+          fi
+          gh release create v0.1.0 --target "$GITHUB_SHA" --title "MizanAssess v0.1.0" --notes-file docs/RELEASE-v0.1.0.md

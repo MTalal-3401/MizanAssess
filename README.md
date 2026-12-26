@@ -6,13 +6,13 @@
   <p><a href="LICENSE">AGPL-3.0-only</a> · <a href="#getting-started">Installation</a> · <a href="#using-mizanassess">User guide</a> · <a href="#system-architecture">Architecture</a> · <a href="#development-and-testing">Testing</a></p>
 </div>
 
-> **v0.1.0 release candidate.** Use synthetic data in a fresh, isolated local Supabase stack. Review current CI results before relying on this preview. No hosted demo or production deployment is bundled.
+> **v0.1.0 — initial evaluation release.** Use synthetic data in a fresh, isolated local Supabase stack. Review current CI results before relying on this preview. No hosted demo or production deployment is bundled.
 
 ## What is MizanAssess?
 
 MizanAssess is a self-hostable, assessment-focused application for educators, examination administrators and students. It covers the journey from a structured question bank to timed examinations, submission, marking, publication of results and performance review. It is not a full learning management system: course delivery, standalone reading/practice libraries, fees and attendance are outside its scope.
 
-**No AI API connection is required or planned for this project.** Multiple-choice questions are scored deterministically against their stored answer keys; written and handwritten responses are reviewed and marked by an examiner. Assessment feedback is based on actual submissions, recorded marks and examiner comments. Legacy AI/OCR provider endpoints, mock review and associated browser controls have been removed from this release candidate. Historical schema names remain for compatibility with migration replay; the provider RPCs are disabled.
+**No AI API connection is required or planned for this project.** Multiple-choice questions are scored deterministically against their stored answer keys; written and handwritten responses are reviewed and marked by an examiner. Assessment feedback is based on actual submissions, recorded marks and examiner comments. Legacy AI/OCR provider endpoints, mock review and associated browser controls have been removed from this release. Historical schema names remain for compatibility with migration replay; the provider RPCs are disabled.
 
 ### Features
 
@@ -236,56 +236,21 @@ This generates `assets/js/runtime-config.js` and adjusts the Content Security Po
 
 ### 5. Provision the first administrator
 
-Public signup is disabled in the local configuration. Bootstrap one administrator using a trusted local server-side Auth admin client, not self-signup or user-editable metadata. The database trigger `private.handle_new_user()` takes the initial role from trusted `app_metadata.role` and creates the corresponding `public.profiles` row. A normal user must never be able to grant themselves staff access.
+Public signup is disabled in the local configuration. Bootstrap one administrator through the trusted terminal script; never through self-signup or browser-provided metadata. The initial Auth insertion trigger may run before trusted app metadata is applied, so the script explicitly writes and verifies the authoritative profile using the local service credential. If that fails, it attempts to remove the incomplete Auth account.
 
-Use the [Supabase Auth admin createUser reference](https://supabase.com/docs/reference/javascript/auth-admin-createuser). For example, with the local service-role key available **only to a trusted terminal**, create a user through the Admin API using the following Node script. This is an illustrative bootstrap procedure; successful end-to-end bootstrap is still a release gate.
+From the repository root, enter the local service-role key and an independently chosen strong password using secure terminal prompts. The script connects **only** to `http://127.0.0.1:54321`. It never writes credentials to browser files or the repository.
 
-In a temporary working directory outside the application and its public web root, install the SDK and create `bootstrap-admin.mjs`:
-
-```bash
-npm init -y
-npm install --save-exact @supabase/supabase-js@2.112.4
-```
-
-```js
-import { createClient } from '@supabase/supabase-js';
-
-const url = 'http://127.0.0.1:54321';
-const key = process.env.LOCAL_SUPABASE_ADMIN_KEY;
-const password = process.env.LOCAL_MIZAN_ADMIN_PASSWORD;
-if (!key || !password || password.length < 12) {
-  throw new Error('Provide a local admin key and a strong password.');
-}
-
-const supabase = createClient(url, key, {
-  auth: { autoRefreshToken: false, persistSession: false },
-});
-
-const { data, error } = await supabase.auth.admin.createUser({
-  email: 'examiner@example.invalid',
-  password,
-  email_confirm: true,
-  app_metadata: { role: 'admin' },
-  user_metadata: {
-    username: 'examiner',
-    display_name: 'Local Examiner',
-  },
-});
-if (error) throw error;
-console.log('Created local examiner:', data.user.id);
-```
-
-Set the two variables from your local CLI's admin key and an independently chosen strong password. Use a secure terminal prompt or local secret manager; do not paste secrets into the script, browser, shell history or public repository. For Bash, for example:
+**Bash / macOS / Linux / Git Bash**
 
 ```bash
 read -rsp "Local Supabase admin key: " LOCAL_SUPABASE_ADMIN_KEY; echo
 read -rsp "New examiner password: " LOCAL_MIZAN_ADMIN_PASSWORD; echo
 export LOCAL_SUPABASE_ADMIN_KEY LOCAL_MIZAN_ADMIN_PASSWORD
-node bootstrap-admin.mjs
+node scripts/setup/bootstrap-admin.mjs
 unset LOCAL_SUPABASE_ADMIN_KEY LOCAL_MIZAN_ADMIN_PASSWORD
 ```
 
-PowerShell users can set the corresponding process environment variables securely, run the same script and remove them afterward. Verify in the local Studio that the resulting profile is active and has role `admin`. Sign in under **Teacher** using the full examiner email and the chosen password. For independent testers, the supported initial arrangement is one trusted administrator/examiner; staff roles also exist for assessment ownership.
+For PowerShell, set the equivalent process environment variables securely, run `node scripts/setup/bootstrap-admin.mjs`, then remove them. The default administrator is `examiner@candidate.invalid` (ID `examiner`). Optional environment variables `LOCAL_MIZAN_ADMIN_ID` and `LOCAL_MIZAN_ADMIN_EMAIL` customize it. Verify the active admin profile in local Studio, then sign in under **Teacher** using the chosen password. A separate hosted installation requires its own independently reviewed privileged bootstrap; the script deliberately refuses to target one.
 
 ### 6. Create an initial academic level
 
@@ -455,16 +420,16 @@ There is no requirement to purchase an AI subscription, enable AI secrets or dep
 
 ## Release status and limitations
 
-| Gate | Release candidate status |
+| Gate | Release gate |
 | --- | --- |
 | Source regression tests | Run `npm test` |
 | Browser smoke | Desktop/mobile fail-closed, stubbed dependencies |
 | Database migration replay and actor/security tests | Run against disposable local CI; see current Actions status |
-| Real authenticated browser workflow and dependency audit | Further qualification required |
+| Real authenticated browser workflow and dependency audit | Real authenticated login, upload and grade-publication scenario in CI; broader UI acceptance and transitive dependency assessment still require further qualification |
 | AI API integration | Out of scope; all provider routes removed |
 | Hosted deployment or real student data | Not provided; not approved for production |
 
-See [current Actions runs](https://github.com/MTalal-3401/MizanAssess/actions) for exact results. This is an evaluation release candidate, not an institutional production system. See the [roadmap](docs/ROADMAP.md) for remaining gates.
+See [current Actions runs](https://github.com/MTalal-3401/MizanAssess/actions) for exact results. This is an evaluation release, not an institutional production system. See the [roadmap](docs/ROADMAP.md) for remaining gates and [dependency review](docs/DEPENDENCIES.md).
 
 ## Contributing and licence
 

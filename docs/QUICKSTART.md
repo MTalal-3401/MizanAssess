@@ -10,4 +10,4 @@ Run `npm test` for source checks and `bash scripts/checks/local-database.sh` onl
 
 ## Provider-free operation
 
-No AI credentials or mock mode are needed or supported. Review current CI results before using the release candidate.
+No AI credentials or mock mode are needed or supported. Review current CI results before using the evaluation release.
