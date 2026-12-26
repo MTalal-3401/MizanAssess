@@ -10,6 +10,20 @@ grant select (id, public_id, assessment_id, student_id, status, started_at, due_
 revoke execute on function public.claim_attempt_ai_marking(uuid,uuid) from public, anon, authenticated;
 revoke execute on function public.complete_attempt_ai_marking(bigint,uuid,jsonb,text,text,text,integer,integer,numeric,bigint[]) from public, anon, authenticated;
 revoke execute on function public.release_attempt_ai_marking(bigint,uuid,text) from public, anon, authenticated;
-grant execute on function public.claim_attempt_ai_marking(uuid,uuid) to service_role;
-grant execute on function public.complete_attempt_ai_marking(bigint,uuid,jsonb,text,text,text,integer,integer,numeric,bigint[]) to service_role;
-grant execute on function public.release_attempt_ai_marking(bigint,uuid,text) to service_role;
+revoke execute on function public.claim_attempt_ai_marking(uuid,uuid) from service_role;
+revoke execute on function public.complete_attempt_ai_marking(bigint,uuid,jsonb,text,text,text,integer,integer,numeric,bigint[]) from service_role;
+revoke execute on function public.release_attempt_ai_marking(bigint,uuid,text) from service_role;
+
+-- No external model providers, scheduled summaries, or service-only AI APIs.
+drop trigger if exists trg_attempt_ai_summary_refresh on public.attempts;
+create or replace function private.request_ai_summary_worker(p_source text default 'result_changed')
+returns bigint language sql security definer set search_path = '' as $$ select null::bigint $$;
+do $$ declare f record; begin
+  for f in select p.oid::regprocedure as signature from pg_proc p
+    join pg_namespace n on n.oid=p.pronamespace
+    where n.nspname='public' and
+      (p.proname ~ '(^|_)ai(_|$)' or p.proname='request_attempt_reassessment')
+  loop
+    execute format('revoke execute on function %s from public, anon, authenticated, service_role', f.signature);
+  end loop;
+end $$;

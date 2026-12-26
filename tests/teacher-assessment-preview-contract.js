@@ -9,7 +9,7 @@ assert(assessments.includes("previewAssessment('${a.id}')"),'saved assessments m
 assert(builder.includes('previewBuilderAssessment()'),'assessment builder must expose unsaved preview');
 assert(preview.includes("state.route='teacher-assessment-preview'"),'preview must use a dedicated teacher route');
 assert(preview.includes("state.user.role!=='student'"),'preview route must be teacher/admin only');
-assert(preview.includes('No student assignment, attempt, timer, autosave, submission or AI marking is triggered'),'preview must state that it has no persistence side effects');
+assert(preview.includes('No student assignment, attempt, timer, autosave, submission or examiner marking is triggered'),'preview must state that it has no persistence side effects');
 assert(!preview.includes('startAssessment('),'teacher preview must never start a student attempt');
 assert(!preview.includes('confirmSubmit('),'teacher preview must never submit an attempt');
 assert(!preview.includes('chooseOption('),'preview questions must not call student answer persistence');

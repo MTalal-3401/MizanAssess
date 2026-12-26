@@ -19,8 +19,6 @@ assert.match(numberingMigration, /PUBLIC ASSESSMENT LABEL: Q%s/, 'The AI prompt 
 assert.match(numberingMigration, /normalize_assessment_question_text/, 'AI report text must be normalized at the database boundary before display.');
 assert.match(experience, /Print \/ Save PDF/, 'The cleanup policy must explicitly target the old print/PDF action.');
 assert.match(experience, /markup = markup\.replace\([^\n]*printAttemptHistoryPdf/, 'The print/PDF action must be removed from the rendered student attempt report.');
-assert.match(experience, /reassessment-footer/, 'Student reassessment must be rendered as a separate footer action.');
-assert.match(experience, /Need a teacher to review the AI marking\?/, 'The reassessment action must be explained at the bottom of the report.');
 assert.match(policy, /@page \{ size: A4;/, 'The dormant print renderer may remain internally reusable without exposing a student button.');
 assert.doesNotMatch(policy, /question_version_solutions|from\(['"]question_solutions/, 'Report rendering must not bypass server-side solution release controls.');
 

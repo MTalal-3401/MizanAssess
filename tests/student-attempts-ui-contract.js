@@ -16,7 +16,7 @@ assert(js.includes('window.renderStudentAttempts = function renderStudentAttempt
 assert(js.includes('All Attempts') && js.includes('student-attempts-score-ring') && js.includes('student-attempts-ai-grid'), 'attempt history and performance overview must be present');
 assert(js.includes('studentAttemptsSubject') && js.includes('studentAttemptsStatus') && js.includes('studentAttemptsSearch'), 'attempt filters/search must be present');
 assert(js.includes("openResult('") && js.includes("startAssessment('"), 'existing view/resume actions must remain wired');
-assert(js.includes('ai-insight-summary') && js.includes('data-mam-insight-refresh'), 'AI performance summary refresh hook must remain compatible');
+assert(js.includes('Review your results') && !js.includes('data-mam-insight-refresh'), 'manual feedback navigation replaces retired AI refresh');
 assert(css.includes('.student-attempts-layout') && css.includes('@media(max-width:720px)'), 'responsive attempts layout styles must be present');
 
 console.log('Student Attempts UI contract passed.');

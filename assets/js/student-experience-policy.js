@@ -104,18 +104,6 @@
     // PDF export is intentionally removed from the active student UI.
     markup = markup.replace('<button class="btn" onclick="printAttemptHistoryPdf()">Print / Save PDF</button>', '');
 
-    if (viewer !== 'student' || !payload?.attempt) return markup;
-
-    const attempt = payload.attempt;
-    const requestButton = '<button class="btn" type="button" onclick="requestTeacherReassessment()">Request teacher reassessment</button>';
-    markup = markup.replace(requestButton, '');
-
-    if (attempt.status === 'marked' && attempt.finalMarkSource === 'ai' && attempt.reassessmentStatus !== 'pending') {
-      markup += `<section class="section panel reassessment-footer"><div><span class="eyebrow">Reassessment</span><h2>Need a teacher to review the AI marking?</h2><p class="muted">Request a teacher reassessment only when you believe the final AI-marked result needs a second review.</p></div><button class="btn" type="button" onclick="requestTeacherReassessment()">Request teacher reassessment</button></section>`;
-    } else if (attempt.status === 'marked' && attempt.finalMarkSource === 'ai' && attempt.reassessmentStatus === 'pending') {
-      markup += '<section class="section panel reassessment-footer"><div><span class="eyebrow">Reassessment</span><h2>Teacher reassessment requested</h2><p class="muted">Your request is in the teacher action queue. The current result remains final until a reassessed result is published.</p></div><span class="status pending">Pending</span></section>';
-    }
-
     return markup;
   };
 })();

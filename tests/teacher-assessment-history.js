@@ -4,7 +4,6 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
 const source=fs.readFileSync('assets/js/assessments-ui.js','utf8');
-const aiSource=fs.readFileSync('assets/js/teacher-ai-marking-review-ui.js','utf8');
 
 const escape=value=>String(value??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
 const assessment={id:'assessment-1',title:'Phase 2 QA — Full Assessment Lifecycle',subjectId:'subject-1',chapterIds:[],questionIds:['q1'],marks:5,status:'published',releaseAt:'2026-10-20T01:00:00Z',deadlineAt:'2026-11-04T14:00:00Z'};
@@ -43,7 +42,6 @@ const context={
 context.window=context;
 vm.createContext(context);
 vm.runInContext(source,context,{filename:'real-assessments-ui.js'});
-vm.runInContext(aiSource,context,{filename:'real-ai-review-ui.js'});
 // Teacher dashboards no longer duplicate every attempt or a separate AI-marked table.
 // Pending written marking remains; completed results remain accessible per student.
 const html=context.renderAssessments();

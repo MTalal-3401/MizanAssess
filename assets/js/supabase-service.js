@@ -666,8 +666,6 @@
         marks: attempt.awardedMarks == null ? null : Number(attempt.awardedMarks),
         maxMarks: Number(attempt.maxMarks),
         finalMarkSource: attempt.finalMarkSource || null,
-        aiMarkedAt: attempt.aiMarkedAt || null,
-        aiReport: attempt.aiReport || null
       },
       assessment: {
         id: String(assessment.publicId),
@@ -715,12 +713,6 @@
         autoAwardedMarks: answer.autoAwardedMarks == null ? null : Number(answer.autoAwardedMarks),
         teacherAwardedMarks: answer.teacherAwardedMarks == null ? null : Number(answer.teacherAwardedMarks),
         teacherFeedback: answer.teacherFeedback || '',
-        aiAwardedMarks: answer.aiAwardedMarks == null ? null : Number(answer.aiAwardedMarks),
-        aiFeedback: answer.aiFeedback || '',
-        aiStrengths: Array.isArray(answer.aiStrengths) ? answer.aiStrengths : [],
-        aiImprovements: Array.isArray(answer.aiImprovements) ? answer.aiImprovements : [],
-        aiReviewRequired: Boolean(answer.aiReviewRequired),
-        aiConfidence: answer.aiConfidence == null ? null : Number(answer.aiConfidence),
         lockedAt: answer.lockedAt,
         updatedAt: answer.updatedAt
       })),
@@ -845,25 +837,6 @@
     return signed.data.signedUrl;
   }
 
-  async function requestAiAttemptMarking(attemptPublicId) {
-    await requireUser();
-    const { data, error } = await client().functions.invoke('mark-attempt', {
-      body: { attemptPublicId }
-    });
-    if (error) {
-      let payload = null;
-      try {
-        if (error.context && typeof error.context.json === 'function') payload = await error.context.json();
-      } catch (_) {}
-      throw new Error(payload?.error || error.message || 'AI marking could not be completed.');
-    }
-    if (!data?.attemptPayload) throw new Error(data?.error || 'AI marking returned no report.');
-    return {
-      payload: mapAttemptPayload(data.attemptPayload),
-      cleanupWarning: data.cleanupWarning || ''
-    };
-  }
-
   async function submitAttempt(attemptPublicId) {
     await requireUser();
     const { data, error } = await client().rpc('submit_attempt', {
@@ -930,7 +903,6 @@
     removeAttemptFile,
     getAttemptFileUrl,
     submitAttempt,
-    requestAiAttemptMarking,
     finalizeAttemptMarking,
     getAssessmentAttempt
   };

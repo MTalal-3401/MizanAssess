@@ -11,13 +11,6 @@ const redesigned=fs.readFileSync('assets/js/student-assessment-experience-ui.js'
 const index=fs.readFileSync('index.html','utf8');
 const css=fs.readFileSync('assets/css/answer-upload-upgrades.css','utf8');
 const migration=fs.readFileSync('supabase/migrations/20261218121000_expand_attempt_upload_allowance.sql','utf8');
-const ocrPage=fs.readFileSync('ocr-lab.html','utf8');
-const ocrClient=fs.readFileSync('assets/js/teacher-ocr-lab.js','utf8');
-const ocrEdge=fs.readFileSync('supabase/functions/ocr-lab/index.ts','utf8');
-const teacherPage=fs.readFileSync('assets/js/assessments-ui.js','utf8');
-const originalModel=fs.readFileSync('supabase/functions/_shared/openai-config.ts','utf8');
-const mainMarker=fs.readFileSync('supabase/functions/mark-attempt/index.ts','utf8');
-const mainOcr=fs.readFileSync('supabase/functions/transcribe-attempt/index.ts','utf8');
 
 assert(index.includes('assets/js/answer-upload-upgrades.js'));
 assert(index.includes('assets/css/answer-upload-upgrades.css'));
@@ -39,23 +32,7 @@ assert(migration.includes('SECURITY DEFINER')&&migration.includes('search_path T
   'Existing security-definer hardening must survive.');
 assert(migration.includes('public.audit_events'),'Uploading must remain auditable.');
 assert(index.includes('assets/js/app.js')&&index.includes('student-assessment-experience-ui.js'));
-assert(teacherPage.includes('href="/ocr-lab.html"'));
-assert(ocrPage.includes('assets/js/teacher-ocr-lab.js'));
-assert(ocrClient.includes("client.functions.invoke('ocr-lab'"));
-assert(ocrPage.includes('assets/js/supabase-config.js'));
-assert(ocrClient.includes("['teacher','admin']"));
-assert(ocrClient.includes('readAsDataURL'));
-assert(ocrPage.includes('Save as .txt'));
-assert(ocrEdge.includes('withSupabase({auth:"user"}'));
-assert(ocrEdge.includes('["teacher","admin"].includes(p.data.role)'));
-assert(ocrEdge.includes('getOpenAIConfig()'),'OCR tool must use current configured model.');
-assert(ocrEdge.includes('store:false'),'OCR must not store provider responses.');
-assert(ocrEdge.includes('reserve_ai_budget')&&ocrEdge.includes('finalize_ai_usage'));
-assert(!ocrEdge.includes('model = String(data?.model'),'OCR must not override LMS model choice.');
-assert(!ocrEdge.includes('storage.from('),'OCR tester must not persist images.');
-assert(originalModel.includes('gpt-6.1-terra'),'Production model must remain unchanged.');
-assert(mainMarker.includes('getOpenAIConfig()')&&mainOcr.includes('OPENAI_OCR_PRIMARY_MODEL'),
-  'Original production OCR and marking pipelines must remain unchanged.');
+assert(!fs.existsSync('ocr-lab.html'));
 
 const MiB=1024*1024;
 let drawCalls=0;

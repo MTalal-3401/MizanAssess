@@ -41,7 +41,6 @@ vm.runInContext(fs.readFileSync(path.join(root, 'assets', 'js', 'data.js'), 'utf
 sandbox.MAM_CONFIG = { USE_SUPABASE_AUTH: false };
 vm.runInContext(fs.readFileSync(path.join(root, 'assets', 'js', 'app.js'), 'utf8'), sandbox, { filename: 'app.js' });
 // Production registers this CTA after app.js; exercise the same composition in the smoke harness.
-vm.runInContext(fs.readFileSync(path.join(root, 'assets', 'js', 'student-ai-marking-cta-hotfix.js'), 'utf8'), sandbox, { filename: 'student-ai-marking-cta-hotfix.js' });
 
 assert.match(appElement.innerHTML, /Sign in/);
 assert.doesNotMatch(appElement.innerHTML, /supabase/i);
@@ -187,17 +186,15 @@ vm.runInContext(`
 `, sandbox);
 
 assert.doesNotMatch(appElement.innerHTML, /Generate mock review draft/, 'Default preview must not advertise paid or mock AI');
-vm.runInContext("window.MIZAN_RUNTIME_CONFIG={MOCK_AI_ENABLED:true};render()",sandbox);
-assert.match(appElement.innerHTML, /Generate mock review draft/);
 
 vm.runInContext(`
   state.attemptDetail.attempt = {
     ...state.attemptDetail.attempt,
     status: 'marked', marks: 7, markedAt: '2026-08-27T09:05:00Z', aiMarkedAt: '2026-08-27T09:05:00Z',
-    aiReport: { overallSummary: 'Good control explanation.', strengths: ['Clear rationale'], improvements: ['Add one example'], reviewRequired: false }
+    examinerComment: 'Good control explanation.'
   };
   state.attemptDetail.questions[0].solution = { correctOption: null, suggestedAnswer: 'Published expected answer', markingScheme: 'Award up to 10 marks.' };
-  state.attemptDetail.answers[0] = { ...state.attemptDetail.answers[0], aiAwardedMarks: 7, aiFeedback: 'Well explained.', aiStrengths: ['Relevant point'], aiImprovements: ['Add detail'], aiConfidence: 0.91 };
+  state.attemptDetail.answers[0] = { ...state.attemptDetail.answers[0], teacherAwardedMarks: 7, teacherFeedback: 'Well explained.' };
   state.attemptDetail.files = [{ id: 42, questionVersionId: 'version-smoke', originalName: 'answer.pdf', sizeBytes: 2000, processingStatus: 'deleted', deletedAt: '2026-08-27T09:05:00Z' }];
   render();
 `, sandbox);
@@ -205,7 +202,7 @@ vm.runInContext(`
 assert.match(appElement.innerHTML, /View Solutions/);
 assert.doesNotMatch(appElement.innerHTML, /Published expected answer/);
 assert.match(appElement.innerHTML, /Processed and securely removed/);
-assert.match(appElement.innerHTML, /AI performance feedback/);
+assert.match(appElement.innerHTML, /Examiner feedback/);
 
 vm.runInContext('togglePublishedAnswers();', sandbox);
 assert.match(appElement.innerHTML, /Published expected answer/);

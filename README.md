@@ -6,13 +6,13 @@
   <p><a href="LICENSE">AGPL-3.0-only</a> · <a href="#getting-started">Installation</a> · <a href="#using-mizanassess">User guide</a> · <a href="#system-architecture">Architecture</a> · <a href="#development-and-testing">Testing</a></p>
 </div>
 
-> **Development preview — v0.1.0-dev.** Intended for synthetic data and local evaluation only. The source checks and browser smoke test passed on the initial published commit; database integration testing is not yet passing. See [release status](#release-status-and-limitations) before attempting installation. There is no bundled hosted demo, hosted database or production release.
+> **v0.1.0 release candidate.** Use synthetic data in a fresh, isolated local Supabase stack. Review current CI results before relying on this preview. No hosted demo or production deployment is bundled.
 
 ## What is MizanAssess?
 
 MizanAssess is a self-hostable, assessment-focused application for educators, examination administrators and students. It covers the journey from a structured question bank to timed examinations, submission, marking, publication of results and performance review. It is not a full learning management system: course delivery, standalone reading/practice libraries, fees and attendance are outside its scope.
 
-**No AI API connection is required or planned for this project.** Multiple-choice questions are scored deterministically against their stored answer keys; written and handwritten responses are reviewed and marked by an examiner. Assessment feedback is based on actual submissions, recorded marks and examiner comments. Legacy AI/OCR code and test-only mock review remain in the development source for compatibility; they do not provide real AI marking in the supported workflow. Do not supply model-provider credentials, enable mock review for real students or interpret an AI-labelled placeholder as a generated academic judgement.
+**No AI API connection is required or planned for this project.** Multiple-choice questions are scored deterministically against their stored answer keys; written and handwritten responses are reviewed and marked by an examiner. Assessment feedback is based on actual submissions, recorded marks and examiner comments. Legacy AI/OCR provider endpoints, mock review and associated browser controls have been removed from this release candidate. Historical schema names remain for compatibility with migration replay; the provider RPCs are disabled.
 
 ### Features
 
@@ -60,7 +60,7 @@ flowchart TD
 | Authentication | Supabase Auth password login, session renewal and trusted role provisioning; students log in using a candidate ID |
 | Database | PostgreSQL migrations in [`supabase/migrations/`](supabase/migrations/); relational schema, constraints, RLS, stored procedures and assessment state changes |
 | Storage | Supabase Storage private `attempt-files` bucket for submitted pages; database metadata identifies the corresponding attempt and question |
-| Server functions | TypeScript/Deno Supabase Edge Functions; privileged account creation, account deletion/anonymisation and file cleanup; disabled or test-only legacy AI routes |
+| Server functions | TypeScript/Deno Supabase Edge Functions; privileged account creation, account deletion/anonymisation and file cleanup |
 | Delivery | Local static HTTP server for development; [`vercel.json`](vercel.json) provides an optional static-host configuration and security headers |
 | Utilities | SheetJS and ExcelJS for Excel parsing/template generation, jsPDF for PDF generation, and Supabase JS SDK for the backend; loaded from versioned CDN URLs in the HTML |
 
@@ -369,7 +369,7 @@ Supported types are `MCQ`, `Short` and `Case Study` (normalized internally to `m
 4. Select **Publish final result**. The database validates the examiner's authority and the marks, then combines the automatically scored MCQ component with the examiner's written marks.
 5. The student can subsequently review the published result. Solution visibility remains subject to the configured release rules.
 
-There is no need to request AI marking, OCR, generated recommendations or a test-only mock draft. Some inherited UI text still refers to AI or OCR; those are not part of the supported manual workflow and are a cleanup item. An AI mock draft is a software-test placeholder, not a substitute for examiner marks. Uploaded responses must be handled according to an institution's separate approved retention policy; automatic deletion claims from legacy AI workflows do not apply to ordinary manual marking.
+Written responses are marked manually by an examiner, with required marks and optional feedback. There are no AI or OCR provider controls. Handle uploaded responses according to the institution’s approved retention policy. 
 
 ## Security and data protection
 
@@ -455,17 +455,16 @@ There is no requirement to purchase an AI subscription, enable AI secrets or dep
 
 ## Release status and limitations
 
-| Gate | Status at initial source preview |
+| Gate | Release candidate status |
 | --- | --- |
-| Local source and mocked workflow checks | 103 of 103 passed |
-| GitHub Actions source checks | Passed |
-| GitHub Actions browser smoke | Passed (stubbed services, not authenticated end-to-end) |
-| Migration replay and database security tests | Overall job failed: synthetic question lacked an active concept; further verification required |
-| Real authenticated browser assessment and upload/marking flow | Not yet verified |
-| AI API integration | Out of scope; no provider connection |
-| Hosted deployment / actual student data | Not provided; not approved for production |
+| Source regression tests | Run `npm test` |
+| Browser smoke | Desktop/mobile fail-closed, stubbed dependencies |
+| Database migration replay and actor/security tests | Run against disposable local CI; see current Actions status |
+| Real authenticated browser workflow and dependency audit | Further qualification required |
+| AI API integration | Out of scope; all provider routes removed |
+| Hosted deployment or real student data | Not provided; not approved for production |
 
-See [the initial workflow run](https://github.com/MTalal-3401/MizanAssess/actions/runs/50600721624) and [current Actions runs](https://github.com/MTalal-3401/MizanAssess/actions) for updated results. Read the [roadmap](docs/ROADMAP.md) for remaining release gates. This is a development preview; no institutional or production system should rely on it until the necessary fixes and complete testing are finished.
+See [current Actions runs](https://github.com/MTalal-3401/MizanAssess/actions) for exact results. This is an evaluation release candidate, not an institutional production system. See the [roadmap](docs/ROADMAP.md) for remaining gates.
 
 ## Contributing and licence
 

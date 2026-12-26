@@ -5,7 +5,6 @@ const vm=require('node:vm');
 const source=fs.readFileSync('assets/js/assessments-ui.js','utf8');
 const historySource=fs.readFileSync('assets/js/assessment-attempt-history.js','utf8');
 const serviceSource=fs.readFileSync('assets/js/supabase-service.js','utf8');
-const aiSource=fs.readFileSync('assets/js/teacher-ai-marking-review-ui.js','utf8');
 const index=fs.readFileSync('index.html','utf8');
 const css=fs.readFileSync('assets/css/assessment-attempt-history.css','utf8');
 assert(index.includes('assets/js/assessment-attempt-history.js'));
@@ -14,7 +13,6 @@ assert(index.indexOf('assets/js/assessment-attempt-history.js') > index.indexOf(
 assert(css.includes('@media(max-width:760px)'), 'History must be usable on mobile.');
 assert(serviceSource.includes('.range(offset, offset + pageSize - 1)'), 'History loader must fetch all database pages.');
 assert(serviceSource.includes(".order('id', { ascending: false })"), 'Database pagination must have stable tie-break order.');
-assert(aiSource.includes("ids.slice(i,i+100)"), 'Optional AI metadata should be fetched in bounded batches.');
 
 const escape=value=>String(value??'').replace(/[&<>'"]/g,c=>({
   '&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'

@@ -11,7 +11,7 @@ let anon = false;
 try { anon = JSON.parse(Buffer.from(key.split('.')[1], 'base64url').toString()).role === 'anon'; } catch {}
 if (!/^sb_publishable_[A-Za-z0-9_-]+$/.test(key) && !anon)
   throw new Error('A publishable key (or legacy anon key) is required; never use a service role key.');
-fs.writeFileSync('assets/js/runtime-config.js', 'window.MIZAN_RUNTIME_CONFIG = Object.freeze('+JSON.stringify({SUPABASE_URL:url.origin,SUPABASE_PUBLISHABLE_KEY:key,MOCK_AI_ENABLED:local&&process.env.MIZAN_AI_MODE==="mock"})+');\n');
+fs.writeFileSync('assets/js/runtime-config.js', 'window.MIZAN_RUNTIME_CONFIG = Object.freeze('+JSON.stringify({SUPABASE_URL:url.origin,SUPABASE_PUBLISHABLE_KEY:key})+');\n');
 const config = JSON.parse(fs.readFileSync('vercel.json','utf8'));
 const csp = config.headers[0].headers.find(h => h.key === 'Content-Security-Policy');
 csp.value = csp.value.replace(/connect-src [^;]+;/, "connect-src 'self' "+url.origin+' '+url.origin.replace(/^http/,'ws')+';');

@@ -75,8 +75,8 @@
 
     const awarded = question.type === 'MCQ'
       ? answer?.autoAwardedMarks
-      : (answer?.teacherAwardedMarks ?? answer?.aiAwardedMarks);
-    const feedback = normalizeQuestionReferences(payload, answer?.teacherFeedback || answer?.aiFeedback || '');
+      : (answer?.teacherAwardedMarks);
+    const feedback = normalizeQuestionReferences(payload, answer?.teacherFeedback || '');
     const resultMarkup = awarded == null && !feedback
       ? ''
       : `<div class="feedback"><h4>Marking</h4>${awarded == null ? '' : `<p><strong>${escapePrint(awarded)} / ${escapePrint(question.marks)}</strong></p>`}${feedback ? `<p>${escapePrint(feedback)}</p>` : ''}</div>`;
@@ -104,15 +104,10 @@
     const attempt = payload.attempt;
     const assessment = payload.assessment;
     const subject = getSubject(assessment.subjectId);
-    const report = attempt.aiReport || null;
     const questions = (payload.questions || []).map((question, index) => printQuestion(payload, question, index)).join('');
     const normalizedOverall = normalizeQuestionReferences(payload, attempt.examinerComment || '');
-    const normalizedAiSummary = normalizeQuestionReferences(payload, report?.overallSummary || '');
     const overallFeedback = normalizedOverall
       ? `<section class="summary"><h2>Overall feedback</h2><p>${escapePrint(normalizedOverall)}</p></section>`
-      : '';
-    const aiSummary = normalizedAiSummary && normalizedAiSummary !== normalizedOverall
-      ? `<section class="summary"><h2>AI examination summary</h2><p>${escapePrint(normalizedAiSummary)}</p></section>`
       : '';
     const score = attempt.marks == null ? titleCase(attempt.status) : `${attempt.marks} / ${attempt.maxMarks}`;
 
@@ -149,7 +144,7 @@
       <header class="report-header"><div><div class="brand">MizanAssess<small>Learning & Assessment</small></div></div><div class="meta">Attempt review<br>Generated ${escapePrint(new Date().toLocaleString('en-PK'))}</div></header>
       <h1>${escapePrint(assessment.title)}</h1>
       <div class="score-strip"><div><strong>${escapePrint(subject?.code || '')}</strong> · ${escapePrint(subject?.name || '')}<br><small>${attempt.submittedAt ? `Submitted ${escapePrint(fmt(attempt.submittedAt))}` : `Started ${escapePrint(fmt(attempt.startedAt))}`}</small></div><div class="score">${escapePrint(score)}</div></div>
-      ${overallFeedback}${aiSummary}
+      ${overallFeedback}
       <section>${questions}</section>
       <footer class="footer"><span>MizanAssess · Student attempt review</span><span>Questions use the immutable versions saved with this assessment.</span></footer>
       </body></html>`;

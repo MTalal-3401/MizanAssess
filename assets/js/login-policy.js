@@ -32,8 +32,8 @@
 
   function applyLoginPolicy() {
     const kicker = document.querySelector('.login-about-brand .login-kicker');
-    if (kicker && kicker.textContent !== 'AI-ASSISTED ASSESSMENT') {
-      kicker.textContent = 'AI-ASSISTED ASSESSMENT';
+    if (kicker && kicker.textContent !== 'EDUCATIONAL ASSESSMENT') {
+      kicker.textContent = 'EDUCATIONAL ASSESSMENT';
     }
 
     applyPasswordVisibility();

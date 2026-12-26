@@ -11,7 +11,7 @@ function assert(condition, message) {
 assert(html.includes('assets/css/student-subject-ui.css'), 'student subject CSS must be loaded');
 assert(html.includes('assets/js/student-subject-ui.js'), 'student subject JS must be loaded');
 assert(js.includes('window.renderSubject=function'), 'student subject renderer override missing');
-assert(js.includes('Subject insight by AI'), 'subject-level AI insight must remain available');
+assert(js.includes('Subject results'), 'subject-level assessment summary must remain available');
 assert(!js.includes('Study Text'), 'standalone Study Text area must be removed from assessment-only edition');
 assert(js.includes('<h2>Assessments</h2>'), 'subject assessments must remain available');
 assert(js.includes("openResult('"), 'existing result action must remain wired');

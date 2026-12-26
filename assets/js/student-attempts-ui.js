@@ -95,14 +95,12 @@
       <section class="student-attempts-page-head"><span class="student-attempts-section-icon">▤</span><div><h1>My Attempts</h1><p>View and manage all your assessment attempts across subjects.</p></div></section>
 
       <section class="panel ai-box student-attempts-ai-card student-attempts-ai-wide">
-        <div class="student-attempts-ai-head"><div><span class="eyebrow">AI performance summary</span><h2>Current position</h2></div><button class="btn small" type="button" data-mam-insight-refresh>↻ Refresh insight</button></div>
+        <div class="student-attempts-ai-head"><div><span class="eyebrow">Assessment summary</span><h2>Current position</h2></div></div>
         <div class="student-attempts-ai-grid">
           <div class="student-attempts-overall"><div class="student-attempts-score-ring" style="--score:${average}"><strong>${scoreValues.length ? average+'%' : '—'}</strong></div><b>${scoreValues.length ? completed.reduce((s,a)=>s+Number(a.marks||0),0)+' marks across '+completed.length+' marked '+(completed.length===1?'assessment':'assessments') : 'No marked assessments yet'}</b><small>${completed.length} completed ${completed.length===1?'assessment':'assessments'}</small></div>
-          <div class="student-attempts-ai-point"><h3>✓ What you’re doing well</h3><p class="ai-insight-strengths">${safe(completed.length ? 'Your available assessment evidence is being analysed to identify your strongest concepts and units.' : 'Complete your first assessment to establish an initial evidence-based strength profile.')}</p></div>
-          <div class="student-attempts-ai-point"><h3>△ Areas to focus on</h3><p class="ai-insight-priorities">${safe(completed.length ? 'The AI will use your marked answers to identify the concepts and units that need the most attention.' : 'Start with the next available assessment and use its feedback to identify your first focus areas.')}</p></div>
-          <div class="student-attempts-ai-point recommendation"><h3>💡 AI recommendation</h3><p class="ai-insight-summary">${safe(insight)}</p></div>
+          <div class="student-attempts-ai-point"><h3>Review your results</h3><p>Open a marked attempt to see your score and examiner feedback.</p></div>
         </div>
-        <div class="ai-insight-footer" hidden></div>
+        
       </section>
 
       <section class="panel student-attempts-main">
