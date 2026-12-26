@@ -38,12 +38,12 @@ try{
  async function login(user,role){
   const page=await browser.newPage();
   await page.goto('http://127.0.0.1:8080/',{waitUntil:'load'});
-  const result=await page.evaluate(async({user,role,password})=>{
-   const api=window.MAM_SUPABASE;
-   const auth=role==='teacher'?await api.signInTeacher(user.email,password):await api.signInStudent(user.email,password);
-   return auth.profile.role;
-  },{user,role,password});
-  assert.equal(result,role);return page;
+  if(role==='teacher')await page.locator('[data-mode="teacher"]').click();
+  await page.locator('#loginId').fill(user.email.split('@')[0]);
+  await page.locator('#loginPassword').fill(password);
+  await page.locator('#loginForm button[type="submit"]').click();
+  await page.waitForFunction(expected=>state.user?.role===expected,role,{timeout:30000});
+  return page;
  }
  const examinerPage=await login(teacher,'teacher');
  const candidatePage=await login(candidate,'student');
@@ -72,9 +72,15 @@ try{
  assert(access.attempt&&access.file);
  const examinerFile=await examinerPage.evaluate(async id=>window.MAM_SUPABASE.getAttemptFileUrl(id),file.id);
  assert(typeof examinerFile==='string'&&examinerFile.includes('127.0.0.1'));
- const result=await examinerPage.evaluate(async v=>window.MAM_SUPABASE.finalizeAttemptMarking({...v,questionVersionIds:[v.questionVersionId],marks:[4],feedback:['Correct calculation.'],examinerComment:'Examiner verified.'}),{attemptPublicId,questionVersionId});
- assert.equal(result.attempt.status,'marked');
+ await examinerPage.evaluate(id=>openTeacherAttempt(id),attemptPublicId);
+ await examinerPage.locator('#mark-'+questionVersionId).fill('4');
+ await examinerPage.locator('#feedback-'+questionVersionId).fill('Correct calculation.');
+ await examinerPage.locator('#examinerComment').fill('Examiner verified.');
+ await examinerPage.locator('#publishMarkedResult').click();
+ await examinerPage.waitForFunction(()=>state.attemptDetail?.attempt?.status==='marked',{},{timeout:30000});
  const reviewed=await candidatePage.evaluate(id=>window.MAM_SUPABASE.getAssessmentAttempt(id),attemptPublicId);
+ await candidatePage.evaluate(id=>openResult(id),attemptPublicId);
+ assert.match(await candidatePage.locator('.result-score-box').innerText(),/4\/5/);
  assert.equal(reviewed.attempt.marks,4);assert.equal(reviewed.attempt.finalMarkSource,'teacher');assert.equal(reviewed.questions[0].solution,null);
  console.log('Local real Auth, browser service, upload, denial of cross-candidate access, manual grade publication and scheduled solutions passed.');
 }finally{await browser.close()}
