@@ -3,15 +3,13 @@ import {chromium} from 'playwright';
 import {spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import {randomBytes} from 'node:crypto';
+import {createLocalAuthUser} from '../setup/local-auth-user.mjs';
 const origin='http://127.0.0.1:54321';
 assert.equal(process.env.API_URL,origin);
 assert(process.env.SERVICE_ROLE_KEY);
 const password=randomBytes(24).toString('base64url')+'Aa1!';
 async function createUser(username,role){
- const email=username+'@candidate.invalid';
- const response=await fetch(origin+'/auth/v1/admin/users',{method:'POST',headers:{apikey:process.env.SERVICE_ROLE_KEY,Authorization:'Bearer '+process.env.SERVICE_ROLE_KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password,email_confirm:true,app_metadata:{role,student_number:role==='student'?username:undefined},user_metadata:{username,display_name:username,must_change_password:false}})});
- if(!response.ok)throw Error('Local Auth fixture creation failed: '+response.status);
- const user=await response.json();assert.match(user.id,/^[a-f0-9-]{36}$/);return {email,id:user.id};
+ return createLocalAuthUser({key:process.env.SERVICE_ROLE_KEY,username,email:username+'@candidate.invalid',password,role});
 }
 const teacher=await createUser('browser-examiner','teacher');
 const candidate=await createUser('browser-candidate','student');
